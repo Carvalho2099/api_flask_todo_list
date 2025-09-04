@@ -1,12 +1,21 @@
 from flask import Flask, request, jsonify
 from models.task import Task
+
 app = Flask(__name__)
 
 tasks = []
 task_id_control = 1
 
+@app.route("/tasks/clear", methods=["DELETE"])
+def clear_tasks():
+    global task_id_control
+    tasks.clear()
+    task_id_control = 1
+    return jsonify({"message": "All tasks cleared"}), 200
+
 @app.route("/tasks", methods=["POST"])
 def create_task():
+    global task_id_control
     data = request.get_json()
     new_task = Task(id=task_id_control, title=data["title"], description=data["description"])
     task_id_control += 1
@@ -48,4 +57,4 @@ def delete_task(task_id):
     return jsonify({"error": "Task not found"}), 404
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=5001)
